@@ -325,34 +325,42 @@ minWidth = 660.0
 [[appRules]]
 assignToWorkspace = "1"
 bundleId = "com.valvesoftware.steam"
+id = "8865EDF1-B0C9-468B-B2CA-96ED811216FB"
 
 [[appRules]]
 assignToWorkspace = "2"
 bundleId = "com.bitwig.studio"
+id = "F90A55BA-2788-4985-AF1F-86197326A812"
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "md.obsidian"
+id = "1C19F16F-423B-4CD6-AD6C-AD9B35CC59EC"
 
 [[appRules]]
 assignToWorkspace = "4"
 bundleId = "com.tinyspeck.slackmacgap"
+id = "C17154E6-C695-471B-B3DD-AD95870300DF"
 
 [[appRules]]
 assignToWorkspace = "5"
 bundleId = "com.axosoft.gitkraken"
+id = "61A9F242-CADF-43BF-8AAB-2A615F58E9BE"
 
 [[appRules]]
 assignToWorkspace = "5"
 bundleId = "com.brave.Browser.app.kjadmedhkblcgnokefifbpcmdjagkefo"
+id = "493B6AEB-09E2-48C8-89C2-13F41ADC5A83"
 
 [[appRules]]
 assignToWorkspace = "5"
 bundleId = "com.brave.Browser.app.ghjmbgleacbfjnbmindaeipamojehijb"
+id = "1B141D51-2A21-440B-9AC5-D835FE76D636"
 
 [[appRules]]
 assignToWorkspace = "5"
 bundleId = "com.brave.Browser.app.mjoklplbddabcmpepnokjaffbmgbkkgg"
+id = "E86D5DAD-3A09-47C0-8F5F-BAF8E72AE11B"
 
 [[hotkeys]]
 binding = "Unassigned"
