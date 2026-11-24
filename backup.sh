@@ -18,11 +18,10 @@ TARGETS=(
   ~/.config/kitty
   ~/.config/lazygit
   ~/.config/nvim
+  ~/.config/omniwm
   ~/.config/ranger
   ~/.config/sketchybar
-  ~/.config/skhd
   ~/.config/tmux
-  ~/.config/yabai
   ~/.config/zsh
   ~/.gitconfig
   ~/.gitignore_global

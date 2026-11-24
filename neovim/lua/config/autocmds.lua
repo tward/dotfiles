@@ -229,18 +229,6 @@ autocmd({ "BufRead", "BufNewFile" }, {
 })
 
 -------------------------------------------------------------------------------
--- FILETYPE: SKHD
--------------------------------------------------------------------------------
--- Set skhdrc files to bash filetype
-autocmd({ "BufRead", "BufNewFile" }, {
-  group = augroup("skhd"),
-  pattern = "skhdrc",
-  callback = function()
-    vim.cmd("setfiletype bash")
-  end,
-})
-
--------------------------------------------------------------------------------
 -- TMUX PANE DIMMING
 -------------------------------------------------------------------------------
 -- Match tmux's inactive pane dimming by adjusting Normal background on focus

@@ -28,24 +28,8 @@ alias ta="t a -t"
 alias tls="t ls"
 alias tn="t new -t"
 
-# Yabai
-alias yabai:reload="yabai --stop-service; pkill -x yabai; rm -f /tmp/yabai_${USER}.lock; yabai --start-service"
-alias yabai:restart="yabai --stop-service; pkill -x yabai; rm -f /tmp/yabai_${USER}.lock; yabai --start-service"
-alias yabai:start="yabai --start-service"
-alias yabai:stop="yabai --stop-service"
-alias yabai:install_sa="sudo yabai --load-sa"
-alias yabai:borders:off="borders active_color=0x00000000 inactive_color=0x00000000 width=0.0"
-alias yabai:borders:on="borders active_color=0xffcbb1c7 inactive_color=0xff2e3440 width=5.0"
-
-# SKHD
-alias skhd:keys="cat ~/.config/skhd/skhdrc"
-alias skhd:start="skhd --start-service"
-alias skhd:stop="skhd --stop-service"
-alias skhd:restart="skhd --restart-service"
-alias skhd:reload="skhd --restart-service"
-
 # Brew
-alias brew:upgrade:all="brew upgrade; nvim --headless '+Lazy! sync' +qa > /dev/null; yabai:stop; yabai:start; sketchybar --trigger brew_update"
+alias brew:upgrade:all="brew upgrade; nvim --headless '+Lazy! sync' +qa > /dev/null; sketchybar --trigger brew_update"
 alias brew:upgrade="brew upgrade && sketchybar --trigger brew_update"
 alias brew:bundle="brew bundle --file ~/.Brewfile"
 alias brew:dump="brew bundle dump --force --file ~/dev/dotfiles/homebrew/Brewfile"

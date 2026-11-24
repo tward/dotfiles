@@ -159,7 +159,7 @@ APT_PACKAGES=(
 
   # niri desktop — bar & now-playing. Configs live in the repo (waybar/,
   # niri/config.kdl), so the packages those configs drive belong here too,
-  # mirroring the macOS yabai/sketchybar stack in homebrew/Brewfile. niri itself is
+  # mirroring the macOS OmniWM/sketchybar stack in homebrew/Brewfile. niri itself is
   # PPA-only and installed below; these two are in the Ubuntu archive.
   waybar          # status bar (waybar/config.jsonc); pulls in libplayerctl2
   playerctl       # niri media keys + waybar now-playing (provides playerctld)

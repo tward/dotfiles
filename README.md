@@ -42,7 +42,7 @@ nvim
 - Nord Color Scheme
 - Homebrew
 
-* Yabai WM & SKHD
+* OmniWM (macOS window manager)
 * Sketchybar
 * Kitty
 * Tmux
@@ -215,16 +215,14 @@ Run RSpec tests from within Neovim using `neotest` with the `neotest-rspec` adap
 | `:R`                  | Jump to related file (e.g. migration → schema)   |
 | `gf`                  | Enhanced go-to-file that understands Rails paths |
 
-## Yabai
+## OmniWM
 
-The WM needs to add hacks to get it working fully:
+The macOS window manager, with a niri-style scrolling column layout. It needs no SIP changes.
 
-- [Partially disable system integrity](https://github.com/koekeishiya/yabai/wiki/Disabling-System-Integrity-Protection)
-- [Setup user to run script injection](<https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#macos-big-sur---automatically-load-scripting-addition-on-startup>)
-
-After upgrading Yabai, you need to follow these steps to properly setup application following:
-
-https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#updating-to-the-latest-release
+- Installed by the `omniwm` cask; config lives in `omniwm/settings.toml` (see `omniwm/README.md`).
+- Grant it Accessibility and Input Monitoring on first launch.
+- Keep its "Start at Login" setting off: `scripts/devmode.sh on|off` starts and quits it.
+- It expects a single native macOS Space per display, with "Displays have separate Spaces" enabled and Stage Manager off.
 
 ## Claude
 
