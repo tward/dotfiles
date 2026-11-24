@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 #
-# Toggle "developer mode" — yabai + skhd + sketchybar + macOS cosmetic changes.
+# Toggle "developer mode" — the OmniWM window manager + macOS cosmetic changes.
 #
 # Usage:
-#   devmode.sh on      Start services and apply cosmetic defaults
-#   devmode.sh off     Stop services and restore macOS defaults
-#   devmode.sh status  Show whether services are running
+#   devmode.sh on      Start OmniWM and apply cosmetic defaults
+#   devmode.sh off     Quit OmniWM and restore macOS defaults
+#   devmode.sh status  Show whether OmniWM is running
 #
-# NOTE: On macOS Tahoe (26.x), yabai/skhd/sketchybar may not appear in
-# System Settings > Accessibility due to a known macOS bug with path-based
-# TCC entries. See: https://github.com/koekeishiya/yabai/issues/2688
+# OmniWM's own "Start at Login" setting must stay off, or it runs regardless of
+# this toggle (that setting is managed by macOS, not by omniwm/settings.toml).
 #
 # Stage Manager and menu bar are toggled via UI scripting (osascript) because
 # defaults write does not apply these changes live on Tahoe.
@@ -55,9 +54,8 @@ is_running() {
 # Run a step that is allowed to fail without aborting the toggle.
 #
 # `set -e` means any non-zero exit kills the script mid-way, which leaves
-# devmode half-applied and unrecoverable — e.g. `yabai --stop-service` exits
-# 113 when the launchd service is not loaded, which used to abort `off` before
-# skhd/sketchybar were stopped or any defaults were restored.
+# devmode half-applied and unrecoverable: one failed step used to abort `off`
+# before the remaining services were stopped or any defaults were restored.
 try() {
   if ! "$@"; then
     warn "'$*' failed (continuing)"
@@ -78,26 +76,48 @@ report_warnings() {
   fi
 }
 
-# Seconds to wait for yabai to answer after starting it. A heuristic, not a
-# measured bound: a healthy start answered within a few seconds on this machine.
-YABAI_START_TIMEOUT=10
+# OmniWM is a regular app (cask), not a launchd service: `open` starts it and a
+# quit stops it. The name is both the app name and its process name.
+OMNIWM_APP="OmniWM"
 
-# `yabai --start-service` returns 0 as soon as launchd accepts the job, even if
-# yabai then hangs. Before it opens its socket or runs yabairc, yabai scans the
-# windows of every running app over the Accessibility API; an app that never
-# answers (seen with a game) stalls that scan indefinitely, leaving a "running"
-# yabai that manages nothing and logs nothing. A query only succeeds once
-# startup has finished, so use one as the readiness check.
-wait_for_yabai() {
-  local waited=0
-  while ((waited < YABAI_START_TIMEOUT)); do
-    if yabai -m query --displays &>/dev/null; then
+# Seconds to wait for OmniWM to appear after `open`, or to exit after a quit.
+# A heuristic, not a measured bound.
+OMNIWM_TIMEOUT=10
+
+# The macOS menu bar used to be auto-hidden to make room for sketchybar. That is
+# switched off while OmniWM's own bar is being tried; set to true to restore it.
+MANAGE_MENU_BAR=false
+
+# Wait until OmniWM is in the wanted state: "running" or "stopped".
+wait_for_omniwm() {
+  local want="$1" waited=0 state
+  while ((waited < OMNIWM_TIMEOUT)); do
+    if is_running "$OMNIWM_APP"; then
+      state="running"
+    else
+      state="stopped"
+    fi
+    if [[ "$state" == "$want" ]]; then
       return 0
     fi
     sleep 1
     waited=$((waited + 1))
   done
   return 1
+}
+
+# Quit OmniWM the way its own menu does, so it gets the chance to tidy up
+# before exiting; only terminate it if it ignores the request. The first run
+# prompts once for permission to let the terminal control OmniWM.
+quit_omniwm() {
+  if ! is_running "$OMNIWM_APP"; then
+    return 0
+  fi
+  osascript -e "tell application \"$OMNIWM_APP\" to quit" || warn "could not ask OmniWM to quit"
+  if ! wait_for_omniwm stopped; then
+    warn "OmniWM did not quit within ${OMNIWM_TIMEOUT}s; terminating it"
+    try pkill -x "$OMNIWM_APP"
+  fi
 }
 
 # Get the current menu bar auto-hide setting via defaults (for state capture)
@@ -191,13 +211,11 @@ set_menu_bar() {
 }
 
 status() {
-  for svc in yabai skhd sketchybar; do
-    if is_running "$svc"; then
-      echo "  $svc: running"
-    else
-      echo "  $svc: stopped"
-    fi
-  done
+  if is_running "$OMNIWM_APP"; then
+    echo "  $OMNIWM_APP: running"
+  else
+    echo "  $OMNIWM_APP: stopped"
+  fi
 
   local active
   active=$(read_state '.devmode.active')
@@ -265,20 +283,16 @@ start() {
     capture_current_state
   fi
 
-  # Disable Stage Manager and hide menu bar via UI scripting
+  # Disable Stage Manager (it fights a tiling window manager) via UI scripting
   set_stage_manager off
-  set_menu_bar "Always"
-
-  try yabai --start-service
-  if ! wait_for_yabai; then
-    warn "yabai was started but did not answer within ${YABAI_START_TIMEOUT}s."
-    echo "    It is probably stuck scanning a running app's windows. To find which:" >&2
-    echo "      yabai --stop-service" >&2
-    echo "      yabai --verbose      # the last 'not yet resolved' line names the app" >&2
-    echo "    Quit that app, then run 'yabai --start-service'." >&2
+  if $MANAGE_MENU_BAR; then
+    set_menu_bar "Always"
   fi
-  try skhd --start-service
-  try brew services start sketchybar
+
+  try open -a "$OMNIWM_APP"
+  if ! wait_for_omniwm running; then
+    warn "OmniWM was opened but is not running after ${OMNIWM_TIMEOUT}s"
+  fi
 
   # Cosmetic: hide Dock, fast key repeat
   defaults write NSGlobalDomain KeyRepeat -int 2
@@ -304,16 +318,7 @@ start() {
 stop() {
   echo "==> Stopping developer mode..."
 
-  try yabai --stop-service
-  try skhd --stop-service
-  try brew services stop sketchybar
-
-  # Remove the launch agent files as well. Both are RunAtLoad, and skhd's
-  # --stop-service only unloads the job without disabling it (yabai's also
-  # disables), so a leftover skhd plist starts skhd again at the next login.
-  # --start-service reinstalls a missing plist, so `on` needs no counterpart.
-  try yabai --uninstall-service
-  try skhd --uninstall-service
+  quit_omniwm
 
   # Restore Stage Manager and menu bar via UI scripting
   local sm_was_on
@@ -322,10 +327,12 @@ stop() {
     set_stage_manager on
   fi
 
-  local prev_menu
-  prev_menu=$(read_state '.devmode.previous.menu_bar_setting')
-  if [[ -n "$prev_menu" ]]; then
-    set_menu_bar "$prev_menu"
+  if $MANAGE_MENU_BAR; then
+    local prev_menu
+    prev_menu=$(read_state '.devmode.previous.menu_bar_setting')
+    if [[ -n "$prev_menu" ]]; then
+      set_menu_bar "$prev_menu"
+    fi
   fi
 
   # Restore all previous settings
