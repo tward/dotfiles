@@ -74,7 +74,7 @@ mouseWheelSensitivity = 1.0
 overviewGestureEnabled = false
 overviewGestureFingerCount = 4
 resizePreviewStyle = "live"
-scrollEnabled = true
+scrollEnabled = false
 scrollModifierKey = "optionShift"
 scrollSensitivity = 5.0
 trackpadScrollStyle = "snap"
@@ -361,6 +361,41 @@ id = "1B141D51-2A21-440B-9AC5-D835FE76D636"
 assignToWorkspace = "5"
 bundleId = "com.brave.Browser.app.mjoklplbddabcmpepnokjaffbmgbkkgg"
 id = "E86D5DAD-3A09-47C0-8F5F-BAF8E72AE11B"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.valvesoftware.steam.helper"
+id = "BF129FE2-EBEA-4894-A68D-C91FC7F6C7CA"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.brave.Browser.app.hegogdgcidnfhlhnehigfjpkpponmddh"
+id = "9D5EC964-055B-4E86-8440-1819C67A3DAC"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.brave.Browser.app.inidljacpfmgpglfiechbajamajfhfjh"
+id = "47738E69-4096-4768-9C5F-896B8020AFB1"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.brave.Browser.app.ghfeobfoclkgheceiiejhlpkejbakghl"
+id = "BD1E3854-6A47-4549-BD2D-D77DBE5972B8"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.brave.Browser.app.eakblopioghgkbogpifedhoapdehccnc"
+id = "5DD725F6-91F3-4E27-BDA3-8D61831DFB15"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.brave.Browser.app.hgkajmlkpifgendleoingfnhpionfkkj"
+id = "652A15ED-64F3-43F8-9945-969B5642D068"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "skilldevs.com.manabox"
+id = "C7A5ED05-A77A-4071-B8BB-6E7A0434D245"
 
 [[hotkeys]]
 binding = "Unassigned"
